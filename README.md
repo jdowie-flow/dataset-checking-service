@@ -8,7 +8,7 @@ This is a candidate's technical exercise. It is not a government service.
 
 The service is being built. This README is updated at the end of each milestone, so it only describes what works today.
 
-So far: the checker, the background processing of a check, the JSON API, and the web pages. Still to come: security headers, structured logging, a container and browser tests.
+So far: the checker, the background processing of a check, the JSON API, the web pages, security headers, structured logging and a clean shutdown. Still to come: a container and browser tests.
 
 ## Run it
 
@@ -30,6 +30,7 @@ To see the "Checking your file" page for longer than a moment, add a delay: `CHE
 | `PORT` | `3000` | The port to listen on |
 | `MAX_UPLOAD_BYTES` | `5242880` (5MB) | The largest file accepted |
 | `CHECK_DELAY_MS` | `0` | A wait before each check, so the pending state can be seen in a demo |
+| `LOG_LEVEL` | `info` | How much is logged: `debug`, `info`, `warn`, `error` or `silent` |
 
 ## Test it
 
@@ -103,6 +104,15 @@ Nothing is kept if the process stops. The queue and the store are interfaces so 
 The pages use GOV.UK Frontend's components and patterns but not GOV.UK's branding: there is no crown, logotype or GDS Transport font, and every page says it is a candidate's exercise. Values from an uploaded file are only ever shown through Nunjucks autoescaping.
 
 `src/app.ts` builds the Express app without listening, so the tests call it directly. `src/server.ts` is the entry point: it chooses the store and the queue, wires everything together and listens.
+
+## Security, logging and stopping
+
+- Every response has security headers from helmet, including a content security policy that only allows files from this service. The one inline script on a page, from GOV.UK Frontend's template, is allowed by its hash.
+- Uploads are limited in size, held in memory only until the check finishes, and never written to disk.
+- Everything read from an uploaded file is treated as untrusted. It is only shown through Nunjucks autoescaping, and it is never logged.
+- Logs are one line of JSON per event. Each request is logged with its method, path, status and duration, and each check with its id and counts.
+- An unexpected error is logged in full. The user sees fixed text: a JSON problem from the API, or the "problem with the service" page.
+- On SIGTERM or Ctrl+C the server stops taking requests, finishes the checks it has already accepted, and exits.
 
 ## Assumptions
 
