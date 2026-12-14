@@ -62,7 +62,7 @@ One entry per milestone, written as the work happened. Each entry is drafted wit
 
 **Ask me about** Why there is no crown or GOV.UK header. How I know values from an uploaded file cannot inject HTML.
 
-## 05 · Hardening · 14 Dec 21:48 · 73a8b57..640cf26
+## 05 · Hardening · 14 Dec 21:37 · 73a8b57..640cf26
 
 **Did** Security headers with a content security policy, the "problem with the service" page, pino logging with a line per request, a clean shutdown, and a fix for a server that could not listen. 180 tests in total.
 
@@ -74,7 +74,7 @@ One entry per milestone, written as the work happened. Each entry is drafted wit
 
 **Ask me about** What the content security policy allows and why. What happens to a check that is running when the service is stopped.
 
-## 06 · Container, CI and browser tests · 14 Dec 22:05 · 78aed94..0c3038b
+## 06 · Container, CI and browser tests · 14 Dec 21:42 · 78aed94..0c3038b
 
 **Did** Two Playwright journeys with axe checks, a Dockerfile and compose file, and two more CI jobs: one runs the browser tests, the other builds and runs the container. A pull request template. CI is green on all four jobs.
 
