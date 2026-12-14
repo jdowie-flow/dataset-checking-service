@@ -61,3 +61,15 @@ One entry per milestone, written as the work happened. Each entry is drafted wit
 **Surprised me** The file upload component is rendered by the server as a plain file input with the id `file`; its JavaScript rebuilds it in the browser. So the error summary link `#file` works with and without JavaScript. A browser that submits the form with no file chosen sends an empty file with no name, and multer treats that as no file.
 
 **Ask me about** Why there is no crown or GOV.UK header. How I know values from an uploaded file cannot inject HTML.
+
+## 05 · Hardening · 14 Dec 21:48 · 73a8b57..640cf26
+
+**Did** Security headers with a content security policy, the "problem with the service" page, pino logging with a line per request, a clean shutdown, and a fix for a server that could not listen. 180 tests in total.
+
+**Decided** The content security policy allows GOV.UK Frontend's one inline script by its hash, and a test recalculates that hash from the rendered page. The app is given its request logger, so tests stay quiet. On SIGTERM the server finishes the checks it has accepted before it exits.
+
+**Rejected** A nonce for the inline script: it needs a new random value passed into every render, and the hash needs nothing. helmet's default policy: it allows inline styles and fonts from any https site, which this service does not need.
+
+**Surprised me** Another program on my laptop was already on port 3000 over IPv4. This service started on the same port over IPv6 without an error, and the browser went to the other program. Separately, Express 5 passes a listen error to the callback, and the callback was ignoring it.
+
+**Ask me about** What the content security policy allows and why. What happens to a check that is running when the service is stopped.
