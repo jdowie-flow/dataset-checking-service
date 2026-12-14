@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler, Request, Response } from 'express'
 import type { Logger } from '../../logger.ts'
 import { internalError, notFound, sendProblem } from '../api/problem.ts'
-import { pageNotFoundView } from '../ui/view-models.ts'
+import { pageNotFoundView, problemWithServiceView } from '../ui/view-models.ts'
 
 // The API answers in JSON and the pages in HTML, so errors do the same.
 function isApiPath (req: Request): boolean {
@@ -26,6 +26,10 @@ export function createErrorHandler (logger: Logger): ErrorRequestHandler {
       return
     }
     // The real error is in the log. The client gets fixed text.
-    sendProblem(res, internalError)
+    if (isApiPath(req)) {
+      sendProblem(res, internalError)
+    } else {
+      res.status(500).render('500', problemWithServiceView)
+    }
   }
 }

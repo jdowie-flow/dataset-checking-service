@@ -253,6 +253,38 @@ describe('a path that does not exist', () => {
   })
 })
 
+describe('when something unexpected breaks', () => {
+  const failure = new Error('secret internal detail')
+  const brokenRepository = {
+    save: async () => { throw failure },
+    get: async () => { throw failure },
+  }
+
+  it('shows the problem with the service page, with nothing from the error on it', async () => {
+    const { app } = createTestApp({ repository: brokenRepository })
+
+    const response = await request(app).get('/results/7c1f0b52-0000-4000-8000-000000000000')
+
+    expect(response.status).toBe(500)
+    expect(response.headers['content-type']).toMatch(/^text\/html/)
+    expect(response.text).toContain('<title>Sorry, there is a problem with the service – Dataset checking service</title>')
+    expect(response.text).toContain('<h1 class="govuk-heading-l">Sorry, there is a problem with the service</h1>')
+    expect(response.text).not.toContain('secret internal detail')
+    expect(response.text).not.toContain('node_modules')
+  })
+
+  it('logs the real error', async () => {
+    const { app, logger } = createTestApp({ repository: brokenRepository })
+
+    await request(app).get('/results/7c1f0b52-0000-4000-8000-000000000000')
+
+    expect(logger.error).toHaveBeenCalledWith(
+      { err: failure, method: 'GET', path: '/results/7c1f0b52-0000-4000-8000-000000000000' },
+      'Request failed'
+    )
+  })
+})
+
 describe('the assets', () => {
   it('serves our own browser files, and GOV.UK Frontend\'s script', async () => {
     const { app } = createTestApp()
