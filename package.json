@@ -8,8 +8,9 @@
     "node": ">=24.12"
   },
   "scripts": {
-    "start": "node src/server.ts",
-    "dev": "node --watch src/server.ts",
+    "build:css": "sass --pkg-importer=node --style=compressed --no-source-map src/web/styles/application.scss public/assets/application.css",
+    "start": "npm run build:css && node src/server.ts",
+    "dev": "npm run build:css && node --watch src/server.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
@@ -19,11 +20,13 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^24.19.5",
+    "@types/nunjucks": "^3.2.7",
     "@types/supertest": "^7.2.1",
     "@types/wellknown": "^0.5.8",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "neostandard": "^0.14.2",
+    "sass": "^1.109.0",
     "supertest": "^7.3.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
@@ -31,7 +34,9 @@
   "dependencies": {
     "csv-parse": "^7.0.3",
     "express": "^5.3.0",
+    "govuk-frontend": "^6.6.0",
     "multer": "^2.5.0",
+    "nunjucks": "^3.2.4",
     "wellknown": "^0.5.0"
   }
 }

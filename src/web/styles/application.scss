@@ -1,0 +1,9 @@
+// GOV.UK Frontend, configured for a service that is not on GOV.UK (ADR 0006).
+// The font and the brand colour are the two settings the guidance says to change:
+// https://frontend.design-system.service.gov.uk/using-govuk-frontend-without-govuk-branding/
+@use "pkg:govuk-frontend" as * with (
+  $govuk-font-family: ("Helvetica Neue", Helvetica, Arial, sans-serif),
+  $govuk-functional-colours: (
+    brand: #2f4858
+  )
+);
