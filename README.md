@@ -8,7 +8,7 @@ This is a candidate's technical exercise. It is not a government service.
 
 The service is being built. This README is updated at the end of each milestone, so it only describes what works today.
 
-So far: the checker, the background processing of a check, and the JSON API. The web pages are next.
+So far: the checker, the background processing of a check, the JSON API, and the web pages. Still to come: security headers, structured logging, a container and browser tests.
 
 ## Run it
 
@@ -19,7 +19,9 @@ npm ci
 npm start
 ```
 
-The service listens on port 3000. Nothing is kept when it stops: checks are held in memory.
+Then open http://localhost:3000. `npm start` builds the stylesheet and then runs the server. Nothing is kept when it stops: checks are held in memory.
+
+To see the "Checking your file" page for longer than a moment, add a delay: `CHECK_DELAY_MS=3000 npm start`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -88,6 +90,16 @@ Nothing is kept if the process stops. The queue and the store are interfaces so 
 
 `src/web/api/` is the JSON API. Its routes do three things: read the request, call `CheckService`, and write the response. `serialise.ts` is the one place that turns a check into the JSON a client sees, and `problem.ts` holds every error the API can return.
 
+`src/web/ui/` is the web pages. They are a second client of the same `CheckService`, not a client of the API.
+
+- `upload.router.ts` shows the upload page, and on a post either shows it again with an error or redirects to the results.
+- `results.router.ts` has one address for a check, `/results/{id}`, and picks the page from the check's status: being checked, complete, or could not be checked.
+- `view-models.ts` turns a check into exactly what a template shows: the heading, the sentence that counts errors and warnings, and the table rows. They are pure functions with unit tests.
+- `src/web/views/` has the Nunjucks templates. Every page extends `layout.njk`, which extends GOV.UK Frontend's page template.
+- `src/web/assets/poll.js` asks the API once a second whether a check has finished and reloads the page when it has. Without JavaScript, the page has a link to refresh it.
+
+The pages use GOV.UK Frontend's components and patterns but not GOV.UK's branding: there is no crown, logotype or GDS Transport font, and every page says it is a candidate's exercise. Values from an uploaded file are only ever shown through Nunjucks autoescaping.
+
 `src/app.ts` builds the Express app without listening, so the tests call it directly. `src/server.ts` is the entry point: it chooses the store and the queue, wires everything together and listens.
 
 ## Assumptions
@@ -113,3 +125,4 @@ Each decision is recorded in [docs/decisions](docs/decisions).
 - [3. An in-process queue behind an interface](docs/decisions/0003-an-in-process-queue-behind-an-interface.md)
 - [4. The specification as data, checked by a pure function](docs/decisions/0004-the-specification-as-data.md)
 - [5. Check status is separate from whether the file passed](docs/decisions/0005-check-status-is-separate-from-whether-the-file-passed.md)
+- [6. GOV.UK Frontend without GOV.UK branding](docs/decisions/0006-govuk-frontend-without-govuk-branding.md)
