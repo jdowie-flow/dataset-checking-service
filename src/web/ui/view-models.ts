@@ -119,3 +119,5 @@ export function failedView (check: FailedCheck): FailedView {
     reason: check.reason,
   }
 }
+
+export const pageNotFoundView = { pageTitle: 'Page not found' }

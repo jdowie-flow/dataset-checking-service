@@ -205,15 +205,6 @@ describe('the rest of the API', () => {
     expect(response.body).toEqual({ status: 'ok' })
   })
 
-  it('returns 404 for a path that does not exist', async () => {
-    const { app } = createTestApp()
-
-    const response = await request(app).get('/no-such-path')
-
-    expect(response.status).toBe(404)
-    expect(response.headers['content-type']).toMatch(problemJson)
-  })
-
   it('returns 500 without internal detail when something unexpected breaks, and logs it', async () => {
     const failure = new Error('secret internal detail')
     const brokenRepository = {

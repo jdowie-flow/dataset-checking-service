@@ -1,0 +1,57 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if passed %}
+        {{ govukPanel({ titleText: "No errors found" }) }}
+      {% else %}
+        <h1 class="govuk-heading-l">Your file has errors</h1>
+      {% endif %}
+
+      <p class="govuk-body">{{ filename }} has {{ summary }}.</p>
+
+      {% if issues | length %}
+        <h2 class="govuk-heading-m">Issues by type</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          {% for item in countsByType %}
+            <li>{{ item.issueType }}: {{ item.count }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if issues | length %}
+    {# Nunjucks has no statement for adding to a list, so each row is pushed inside a set.
+       Every value from the file goes in as text, which the table component escapes. #}
+    {% set rows = [] %}
+    {% for issue in issues %}
+      {% set rows = (rows.push([
+        { text: issue.rowNumber, format: "numeric" },
+        { text: issue.field },
+        { text: issue.issueType },
+        { html: govukTag({ text: issue.severity, classes: issue.tagClass }) },
+        { text: issue.message }
+      ]), rows) %}
+    {% endfor %}
+
+    {{ govukTable({
+      caption: "Issues found",
+      captionClasses: "govuk-table__caption--m",
+      head: [
+        { text: "Row", format: "numeric" },
+        { text: "Field" },
+        { text: "Issue" },
+        { text: "Severity" },
+        { text: "What to do" }
+      ],
+      rows: rows
+    }) }}
+  {% endif %}
+
+  <p class="govuk-body"><a class="govuk-link" href="/">Check another file</a></p>
+{% endblock %}

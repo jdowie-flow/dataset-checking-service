@@ -6,6 +6,7 @@ import { createChecksRouter } from './web/api/checks.router.ts'
 import { createErrorHandler, handleNotFound } from './web/middleware/errors.ts'
 import { createUploadReader } from './web/middleware/upload.ts'
 import { createAssetsRouter } from './web/ui/assets.router.ts'
+import { createResultsRouter } from './web/ui/results.router.ts'
 import { createUploadRouter } from './web/ui/upload.router.ts'
 import { configureViews } from './web/ui/views.ts'
 
@@ -31,6 +32,7 @@ export function createApp ({ service, logger, maxUploadBytes }: AppDependencies)
   const readUpload = createUploadReader(maxUploadBytes)
   app.use(createChecksRouter(service, readUpload))
   app.use(createUploadRouter(service, readUpload, maxUploadBytes))
+  app.use(createResultsRouter(service))
 
   app.use(handleNotFound)
   app.use(createErrorHandler(logger))
