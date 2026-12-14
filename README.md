@@ -8,7 +8,7 @@ This is a candidate's technical exercise. It is not a government service.
 
 The service is being built. This README is updated at the end of each milestone, so it only describes what works today.
 
-So far: the project scaffold. There is nothing to run yet.
+So far: the checker, which takes the text of a CSV file and returns a summary and a list of issues. There is no web server yet, so there is nothing to run.
 
 ## Before you start
 
@@ -23,9 +23,32 @@ npm run check
 
 `npm run check` runs the linter, the type checker and the tests. It is the same gate that runs on every pull request.
 
+## How the checker works
+
+Everything in `src/checker/` is pure: text in, a result out. It does not read files, use the clock or know about the web server.
+
+- `specs/conservation-area.ts` is the specification, written as data: each field, whether it is required, and the rules for its values.
+- `rules/` has one small file per kind of rule (dates, geometry, organisation, URL), each with its tests beside it.
+- `parse-csv.ts` turns the text into a header and numbered rows.
+- `check-csv.ts` checks the header, then each row, then counts the result.
+
+Each issue has a row number, a field, an issue type, a severity and a message. Where the Planning Data platform already has a name for an issue type, such as "missing value" or "invalid WKT", the checker uses it.
+
+## Assumptions
+
+- Row numbers are the rows a spreadsheet shows. The header is row 1 and the first data row is row 2. A blank line is skipped but still counted.
+- A missing required column is reported once, against row 1, and the rows are not checked. A column that is not in the specification is a warning against row 1.
+- When a reference is used more than once, the second and later rows are flagged, and the message names the row that used it first.
+- Each field reports at most one issue per row. A badly formatted `end-date` is reported as an invalid date, not also as being before `start-date`.
+- The brief does not define `<CODE>` in `local-authority:<CODE>`. The checker accepts capital letters and digits.
+- Column names must match the specification exactly. Spaces around names and values are removed.
+- A file with a header and no rows passes.
+- Geometry is checked for structure (a closed ring of at least 4 points, inside the bounding box), not for topology. A polygon that crosses itself passes.
+
 ## Design decisions
 
 Each decision is recorded in [docs/decisions](docs/decisions).
 
 - [1. Record architecture decisions](docs/decisions/0001-record-architecture-decisions.md)
 - [2. TypeScript run directly by Node, checked with TypeScript 6](docs/decisions/0002-typescript-run-directly-by-node.md)
+- [4. The specification as data, checked by a pure function](docs/decisions/0004-the-specification-as-data.md)
