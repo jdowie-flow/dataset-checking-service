@@ -55,6 +55,21 @@ describe('checkCsv', () => {
     expect(result.summary).toEqual({ rows: 1, errors: 2, warnings: 0, rowsWithErrors: 0, passed: false })
   })
 
+  it('fails the file when a column in the specification appears twice, and does not check the rows', () => {
+    const result = check(`${header},name`, `CA01,Market Square,not-an-organisation,${polygon},,,,Other name`)
+
+    expect(result.issues).toEqual([
+      {
+        rowNumber: 1,
+        field: 'name',
+        issueType: 'duplicate column',
+        severity: 'error',
+        message: 'The file has more than one name column. Remove or rename the extra one.',
+      },
+    ])
+    expect(result.summary).toEqual({ rows: 1, errors: 1, warnings: 0, rowsWithErrors: 0, passed: false })
+  })
+
   it('warns once about a column that is not in the specification, and still passes', () => {
     const result = check(
       `${header},ward`,

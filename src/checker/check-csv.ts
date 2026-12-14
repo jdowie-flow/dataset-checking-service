@@ -20,6 +20,16 @@ function missingColumn (column: string): Issue {
   }
 }
 
+function duplicateColumn (column: string): Issue {
+  return {
+    rowNumber: headerRow,
+    field: column,
+    issueType: 'duplicate column',
+    severity: 'error',
+    message: `The file has more than one ${column} column. Remove or rename the extra one.`,
+  }
+}
+
 function unexpectedColumn (column: string, dataset: string): Issue {
   return {
     rowNumber: headerRow,
@@ -36,11 +46,15 @@ function checkHeader (header: string[], spec: DatasetSpec): Issue[] {
   const missing = spec.fields
     .filter((field) => field.required && !header.includes(field.name))
     .map((field) => missingColumn(field.name))
+  // With two columns of the same name, there is no telling which one the publisher meant.
+  const duplicated = specified
+    .filter((name) => header.filter((column) => column === name).length > 1)
+    .map((name) => duplicateColumn(name))
   const unexpected = header
     .filter((column) => !specified.includes(column))
     .map((column) => unexpectedColumn(column, spec.dataset))
 
-  return [...missing, ...unexpected]
+  return [...missing, ...duplicated, ...unexpected]
 }
 
 function duplicateValue (value: string, context: RuleContext, firstRows: FirstRows): Issue | undefined {
@@ -105,9 +119,9 @@ export function checkCsv (text: string, spec: DatasetSpec): CheckResult {
   const { header, rows } = parseCsv(text)
 
   const headerIssues = checkHeader(header, spec)
-  // A missing required column fails the whole file. Checking the rows would only repeat it on every row.
-  const hasMissingColumn = headerIssues.some((issue) => issue.severity === 'error')
-  const rowIssues = hasMissingColumn ? [] : checkRows(rows, spec)
+  // A missing or duplicated column fails the whole file. Checking the rows would only repeat it on every row.
+  const hasHeaderError = headerIssues.some((issue) => issue.severity === 'error')
+  const rowIssues = hasHeaderError ? [] : checkRows(rows, spec)
 
   const issues = [...headerIssues, ...rowIssues]
   return { summary: summarise(rows.length, issues), issues }

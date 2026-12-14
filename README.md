@@ -186,7 +186,7 @@ Smaller trade-offs, without a record of their own:
 
 - Status describes the check, not the data. A file with errors, including a missing required column, is `complete` with `passed: false`. `failed` means the service could not check the file: it is not UTF-8, it cannot be read as a CSV, or something unexpected went wrong.
 - Row numbers are the rows a spreadsheet shows. The header is row 1 and the first data row is row 2. A blank line is skipped but still counted.
-- A missing required column is reported once, against row 1, and the rows are not checked. A column that is not in the specification is a warning against row 1.
+- A missing required column is reported once, against row 1, and the rows are not checked. The same goes for a column in the specification that appears twice: there is no telling which one was meant. A column that is not in the specification is a warning against row 1.
 - When a reference is used more than once, the second and later rows are flagged, and the message names the row that used it first.
 - Each field reports at most one issue per row. A badly formatted `end-date` is reported as an invalid date, not also as being before `start-date`.
 - The brief does not define `<CODE>` in `local-authority:<CODE>`. The checker accepts capital letters and digits.
