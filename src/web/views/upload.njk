@@ -20,7 +20,6 @@
         {{ govukFileUpload({
           id: "file",
           name: "file",
-          javascript: true,
           label: { text: "Upload a CSV file", classes: "govuk-label--m" },
           hint: { text: "The file must be a CSV and smaller than " + maxSize },
           errorMessage: { text: errorMessage } if errorMessage,
