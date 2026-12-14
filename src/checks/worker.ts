@@ -1,14 +1,9 @@
 import { checkCsv } from '../checker/check-csv.ts'
 import { isCsvSyntaxError } from '../checker/parse-csv.ts'
 import type { CheckResult, DatasetSpec } from '../checker/types.ts'
+import type { Logger } from '../logger.ts'
 import type { CheckRepository } from './check-repository.ts'
 import type { JobHandler } from './job-queue.ts'
-
-// These two methods have the same shape as pino's, so a pino logger can be passed in as it is.
-export type Logger = {
-  info (details: object, message: string): void
-  error (details: object, message: string): void
-}
 
 export type WorkerDependencies = {
   repository: CheckRepository
