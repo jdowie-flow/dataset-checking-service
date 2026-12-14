@@ -1,0 +1,63 @@
+# Build journal
+
+One entry per milestone, written as the work happened. Each entry is drafted with AI assistance at the end of its milestone. The author edits every entry before the work is submitted.
+
+## 00 · Research and scaffold · 14 Dec 20:30 · f2055bf..58c7888
+
+**Did** Read the team's public repositories and the GDS Way before writing any code. Then set up the project: Node 24, TypeScript, neostandard, Vitest, a CI workflow and the first two decision records.
+
+**Decided** The task is a cut-down version of the team's own Check and provide service: a request API, a queue, a processor, and a client that polls for the result. I will keep that shape and name things so the mapping is obvious, reuse the platform's issue types ("missing value", "invalid WKT") where one exists, and use the same families of tools as `digital-land/submit`. TypeScript runs directly in Node, so there is no build step.
+
+**Rejected** TypeScript 7: the linter cannot read it yet. The GOV.UK crown and typeface: they are for services on GOV.UK. A real broker or database: the brief says it earns nothing on its own.
+
+**Surprised me** neostandard 0.14 no longer treats its `ignores` option as a global ignore. Skipping everything in `.gitignore` now needs ESLint's own `globalIgnores`.
+
+**Ask me about** Why TypeScript, when the team's front end is JavaScript and the GDS Way says to stick to JavaScript.
+
+## 01 · The checker · 14 Dec 20:55 · 25b3268..2da05ca
+
+**Did** The checker, test first: types, five rule families, a CSV parser that numbers rows, `checkCsv`, the conservation-area specification, and one test that pins the whole report for the sample file. 79 tests.
+
+**Decided** The specification is data and `checkCsv` is a pure function, so most tests are plain function calls with no server. Each field reports at most one issue per row. Uniqueness is a flag on the field, not a rule, because a rule only sees one row.
+
+**Rejected** Checking polygon topology: it needs a geometry library, and structure plus the bounding box is what the brief asks for. Counting only non-blank lines for row numbers: the numbers would stop matching the spreadsheet.
+
+**Surprised me** JavaScript reads 2001-02-30 as 2 March instead of rejecting it, so a date has to survive a round trip to count as real. The WKT parser accepts a ring with 3 points, and ignores text after a valid polygon.
+
+**Ask me about** Why a missing column stops the row checks. What the geometry check misses.
+
+## 02 · The check lifecycle · 14 Dec 21:02 · 4d69b38..0666f70
+
+**Did** The check record, an in-memory repository, an in-process queue, the worker and the check service, each test first. 106 tests in total.
+
+**Decided** Status describes the check, not the data: a file with errors is `complete` with `passed: false`, and `failed` means the service could not check it. The queue message is only the check id. The queue does not run until it is started, which is how a test proves that submitting a file does not check it.
+
+**Rejected** A `pause()` method on the queue that only tests would call. Passing the real error message to the user when a check fails: it could leak internals, so the reason is fixed text. A custom error class to mark "safe" errors: the worker returns a reason instead of throwing one.
+
+**Surprised me** TypeScript accepts a waiting check spread into a complete one, which would quietly keep the uploaded bytes on it. The worker has to take `upload` out by name, and a test checks it is gone.
+
+**Ask me about** What happens if the process dies mid-check. Why the worker ignores a check that is not pending.
+
+## 03 · The API · 14 Dec 21:12 · 0066969..ebd9af2
+
+**Did** `POST /checks`, `GET /checks/{id}` and `GET /health`, with problem responses, settings from the environment, the server entry point and `npm start`. 18 integration tests run the real app, queue and store. 133 tests in total.
+
+**Decided** The upload request stores and queues; it never parses. An integration test holds the queue and shows the check is still pending after the 202. The wire format is kebab-case and built in one file, field by field. Every API error is a problem detail with fixed text.
+
+**Rejected** Putting the upload outcome on `res.locals`: it is untyped, so the router asks an upload reader for a typed result instead. Returning the framework's own error text to the client.
+
+**Surprised me** multer reports an oversized file as an error, not as a status code, and reports a file in the wrong form field the same way. Both are mapped to an upload outcome in one place.
+
+**Ask me about** Why 202 with a Location header and not 201. Why the request only checks the file's name, size and emptiness.
+
+## 04 · The front end · 14 Dec 21:28 · 0b34f25..4bbe994
+
+**Did** The upload page with its error states, and one results address that shows a check being checked, complete or failed. A layout without GOV.UK branding, view models, a polling script, and 37 more tests. 170 tests in total.
+
+**Decided** The pages are a second client of `CheckService`, not a client of the API. Everything a template shows comes from a view model, which is a pure function. The layout follows the Design System's guidance for services that are not on GOV.UK: the Generic header, another font, another brand colour, no crown. The page works without JavaScript; polling is an extra.
+
+**Rejected** The footer component: it always draws the crown, so the footer is the one piece of markup written by hand. A meta refresh: it can disorient people, and a link plus a small script does the job. The notification banner for "No errors found": it puts a second-level heading above the page's main heading, so the confirmation panel is used instead.
+
+**Surprised me** The file upload component is rendered by the server as a plain file input with the id `file`; its JavaScript rebuilds it in the browser. So the error summary link `#file` works with and without JavaScript. A browser that submits the form with no file chosen sends an empty file with no name, and multer treats that as no file.
+
+**Ask me about** Why there is no crown or GOV.UK header. How I know values from an uploaded file cannot inject HTML.
