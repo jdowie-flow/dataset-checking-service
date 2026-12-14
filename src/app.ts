@@ -4,6 +4,7 @@ import type { CheckService } from './checks/check-service.ts'
 import type { Logger } from './logger.ts'
 import { createChecksRouter } from './web/api/checks.router.ts'
 import { createErrorHandler, handleNotFound } from './web/middleware/errors.ts'
+import { createSecurityHeaders } from './web/middleware/security.ts'
 import { createUploadReader } from './web/middleware/upload.ts'
 import { createAssetsRouter } from './web/ui/assets.router.ts'
 import { createResultsRouter } from './web/ui/results.router.ts'
@@ -24,6 +25,7 @@ function health (req: Request, res: Response): void {
 export function createApp ({ service, logger, maxUploadBytes }: AppDependencies): Express {
   const app = express()
   app.disable('x-powered-by')
+  app.use(createSecurityHeaders())
   configureViews(app)
 
   app.get('/health', health)
