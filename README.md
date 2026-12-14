@@ -8,7 +8,7 @@ This is a candidate's technical exercise. It is not a government service.
 
 The service is being built. This README is updated at the end of each milestone, so it only describes what works today.
 
-So far: the checker, which takes the text of a CSV file and returns a summary and a list of issues. There is no web server yet, so there is nothing to run.
+So far: the checker, which takes the text of a CSV file and returns a summary and a list of issues, and the check lifecycle, which stores an upload, queues it and checks it in the background. There is no web server yet, so there is nothing to run.
 
 ## Before you start
 
@@ -34,7 +34,20 @@ Everything in `src/checker/` is pure: text in, a result out. It does not read fi
 
 Each issue has a row number, a field, an issue type, a severity and a message. Where the Planning Data platform already has a name for an issue type, such as "missing value" or "invalid WKT", the checker uses it.
 
+## How a check is processed
+
+`src/checks/` is the lifecycle of a check: `pending`, then `processing`, then `complete` or `failed`.
+
+- `check-service.ts` is the only thing the web layer will call. `submit()` saves the upload as a pending check and puts its id on the queue. It never checks the file itself.
+- `job-queue.ts` is the queue: an interface with one method, and an in-process implementation that runs one job at a time, after the caller has returned.
+- `worker.ts` takes a check id from the queue, runs the checker, and saves the result or the reason it failed. It then drops the uploaded file.
+- `check-repository.ts` is the store: an interface, and an in-memory implementation.
+
+Nothing is kept if the process stops. The queue and the store are interfaces so that a real queue and a database can replace them without changing the code that calls them.
+
 ## Assumptions
+
+- Status describes the check, not the data. A file with errors, including a missing required column, is `complete` with `passed: false`. `failed` means the service could not check the file: it is not UTF-8, it cannot be read as a CSV, or something unexpected went wrong.
 
 - Row numbers are the rows a spreadsheet shows. The header is row 1 and the first data row is row 2. A blank line is skipped but still counted.
 - A missing required column is reported once, against row 1, and the rows are not checked. A column that is not in the specification is a warning against row 1.
@@ -51,4 +64,6 @@ Each decision is recorded in [docs/decisions](docs/decisions).
 
 - [1. Record architecture decisions](docs/decisions/0001-record-architecture-decisions.md)
 - [2. TypeScript run directly by Node, checked with TypeScript 6](docs/decisions/0002-typescript-run-directly-by-node.md)
+- [3. An in-process queue behind an interface](docs/decisions/0003-an-in-process-queue-behind-an-interface.md)
 - [4. The specification as data, checked by a pure function](docs/decisions/0004-the-specification-as-data.md)
+- [5. Check status is separate from whether the file passed](docs/decisions/0005-check-status-is-separate-from-whether-the-file-passed.md)
