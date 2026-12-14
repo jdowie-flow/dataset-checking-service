@@ -13,7 +13,7 @@ The service depends on a `JobQueue` interface with one method, `enqueue(checkId)
 ## Consequences
 
 - No broker to install, so the service runs with one command.
-- Jobs are lost if the process stops, and the queue cannot be shared between processes. Both are acceptable for a prototype and are the first things to change before production.
+- Jobs are lost if the process crashes, and the queue cannot be shared between processes. Both are acceptable for a prototype and are the first things to change before production. On a normal stop nothing is lost: the server waits for `onIdle()` before it exits.
 - Replacing it with SQS is a new class that implements `enqueue`, plus a consumer that calls the same worker function. Nothing that calls the queue changes.
 - Because a job never runs inside `enqueue`, the upload request returns before any checking starts. A test proves this by adding a job to a queue that has not been started.
 - Tests wait on `onIdle()`, not on timers, so they are fast and do not flake.
