@@ -28,8 +28,9 @@ export function createApp ({ service, logger, maxUploadBytes }: AppDependencies)
   app.get('/health', health)
   app.use('/assets', createAssetsRouter())
   // The API and the pages are two clients of the same service.
-  app.use(createChecksRouter(service, createUploadReader(maxUploadBytes)))
-  app.use(createUploadRouter(maxUploadBytes))
+  const readUpload = createUploadReader(maxUploadBytes)
+  app.use(createChecksRouter(service, readUpload))
+  app.use(createUploadRouter(service, readUpload, maxUploadBytes))
 
   app.use(handleNotFound)
   app.use(createErrorHandler(logger))

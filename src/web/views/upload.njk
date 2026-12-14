@@ -1,10 +1,18 @@
 {% extends "layout.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {% if errorMessage %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [{ text: errorMessage, href: "#file" }]
+        }) }}
+      {% endif %}
+
       <h1 class="govuk-heading-l">Check your conservation area data</h1>
       <p class="govuk-body">Upload a CSV file to check it against the conservation area specification. You will get a list of any issues, with the row and field for each one.</p>
 
@@ -15,6 +23,7 @@
           javascript: true,
           label: { text: "Upload a CSV file", classes: "govuk-label--m" },
           hint: { text: "The file must be a CSV and smaller than " + maxSize },
+          errorMessage: { text: errorMessage } if errorMessage,
           attributes: { accept: ".csv,text/csv" }
         }) }}
 

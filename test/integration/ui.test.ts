@@ -64,6 +64,48 @@ describe('the upload page', () => {
   })
 })
 
+describe('uploading a file', () => {
+  it('redirects to the results page for the new check', async () => {
+    const { app } = createTestApp()
+
+    const response = await request(app).post('/')
+      .attach('file', Buffer.from('reference,name\n'), { filename: 'areas.csv', contentType: 'text/csv' })
+
+    expect(response.status).toBe(303)
+    expect(response.headers.location).toMatch(/^\/results\/[0-9a-f-]{36}$/)
+  })
+
+  it.each([
+    ['no file is selected, as a browser sends it', { filename: '', contentType: 'application/octet-stream', content: '' }, 'Select a CSV file'],
+    ['the file is not a CSV', { filename: 'notes.txt', contentType: 'text/plain', content: 'hello' }, 'The selected file must be a CSV'],
+    ['the file is empty', { filename: 'empty.csv', contentType: 'text/csv', content: '' }, 'The selected file is empty'],
+    ['the file is too large', { filename: 'big.csv', contentType: 'text/csv', content: 'a'.repeat(1024 * 1024 + 1) }, 'The selected file must be smaller than 1MB'],
+  ])('shows the upload page again with an error when %s', async (_description, file, message) => {
+    const { app } = createTestApp({ maxUploadBytes: 1024 * 1024 })
+
+    const response = await request(app).post('/')
+      .attach('file', Buffer.from(file.content), { filename: file.filename, contentType: file.contentType })
+
+    expect(response.status).toBe(400)
+    expect(response.text).toContain('<title>Error: Check your conservation area data – Dataset checking service</title>')
+    // The error summary at the top, linking to the input.
+    expect(response.text).toMatch(/govuk-error-summary__title">\s*There is a problem/)
+    expect(response.text).toContain(`<a href="#file">${message}</a>`)
+    // The same message next to the input.
+    expect(response.text).toMatch(new RegExp(`<p id="file-error" class="govuk-error-message">\\s*<span class="govuk-visually-hidden">Error:</span> ${message}`))
+    expect(response.text).toContain('aria-describedby="file-hint file-error"')
+  })
+
+  it('shows the error when the form is posted with no file at all', async () => {
+    const { app } = createTestApp()
+
+    const response = await request(app).post('/')
+
+    expect(response.status).toBe(400)
+    expect(response.text).toContain('<a href="#file">Select a CSV file</a>')
+  })
+})
+
 describe('the assets', () => {
   it('serves our own browser files, and GOV.UK Frontend\'s script', async () => {
     const { app } = createTestApp()
