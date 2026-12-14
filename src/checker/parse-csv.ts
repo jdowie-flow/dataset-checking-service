@@ -1,4 +1,4 @@
-import { parse } from 'csv-parse/sync'
+import { CsvError, parse } from 'csv-parse/sync'
 import type { Row } from './types.ts'
 
 export type NumberedRow = {
@@ -38,4 +38,9 @@ export function parseCsv (text: string): Table {
     .map(({ rowNumber, cells }) => ({ rowNumber, values: toRow(header, cells) }))
 
   return { header, rows }
+}
+
+// Lets a caller tell "this is not a CSV" from any other error, without knowing which parser is used.
+export function isCsvSyntaxError (error: unknown): boolean {
+  return error instanceof CsvError
 }

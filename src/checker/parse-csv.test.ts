@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseCsv } from './parse-csv.ts'
+import { isCsvSyntaxError, parseCsv } from './parse-csv.ts'
 
 describe('parseCsv', () => {
   it('returns the header, and each row keyed by column name', () => {
@@ -54,5 +54,23 @@ describe('parseCsv', () => {
 
   it('throws when the text cannot be read as CSV', () => {
     expect(() => parseCsv('reference,name\n"CA01,Market Square\n')).toThrow()
+  })
+})
+
+describe('isCsvSyntaxError', () => {
+  it('recognises the error thrown for text that cannot be read as CSV', () => {
+    const thrown = (() => {
+      try {
+        return parseCsv('reference,name\n"CA01,Market Square\n')
+      } catch (error) {
+        return error
+      }
+    })()
+
+    expect(isCsvSyntaxError(thrown)).toBe(true)
+  })
+
+  it('does not recognise any other error', () => {
+    expect(isCsvSyntaxError(new Error('something else'))).toBe(false)
   })
 })
