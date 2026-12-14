@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      CHECK_DELAY_MS: ${CHECK_DELAY_MS:-0}
+    # The service writes nothing to disk: uploads and results are held in memory.
+    read_only: true

@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+public
+coverage
+docs
+test
+test-results
+playwright-report
+*.md
