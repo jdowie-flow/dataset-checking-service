@@ -1,0 +1,50 @@
+{% extends "govuk/template.njk" %}
+{% from "govuk/components/generic-header/macro.njk" import govukGenericHeader %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{# The same colour as the brand colour in application.scss. #}
+{% set themeColor = "#2f4858" %}
+
+{% block pageTitle %}{% if errorMessage %}Error: {% endif %}{{ pageTitle }} – Dataset checking service{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="/assets/application.css">
+{% endblock %}
+
+{# Our own icon. The template's default icons are GOV.UK's. #}
+{% block headIcons %}
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+{% endblock %}
+
+{# The Generic header is the one for services that are not on GOV.UK: no crown, no logotype. #}
+{% block govukHeader %}
+  {{ govukGenericHeader({
+    logoText: "Dataset checking service",
+    url: "/"
+  }) }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype" },
+    text: "This is a candidate's technical exercise. It is not a government service."
+  }) }}
+{% endblock %}
+
+{# Written by hand with the footer's classes, because the footer component always draws the crown. #}
+{% block govukFooter %}
+  <div class="govuk-footer">
+    <div class="govuk-width-container">
+      <div class="govuk-footer__meta">
+        <div class="govuk-footer__meta-item govuk-footer__meta-item--grow">
+          <span class="govuk-footer__licence-description">A candidate's technical exercise. Not a government service.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block bodyEnd %}
+  <script type="module" src="/assets/init.js"></script>
+  {% block pageScripts %}{% endblock %}
+{% endblock %}

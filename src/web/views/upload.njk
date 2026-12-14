@@ -1,0 +1,25 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Check your conservation area data</h1>
+      <p class="govuk-body">Upload a CSV file to check it against the conservation area specification. You will get a list of any issues, with the row and field for each one.</p>
+
+      <form method="post" action="/" enctype="multipart/form-data" novalidate>
+        {{ govukFileUpload({
+          id: "file",
+          name: "file",
+          javascript: true,
+          label: { text: "Upload a CSV file", classes: "govuk-label--m" },
+          hint: { text: "The file must be a CSV and smaller than " + maxSize },
+          attributes: { accept: ".csv,text/csv" }
+        }) }}
+
+        {{ govukButton({ text: "Check file", preventDoubleClick: true }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

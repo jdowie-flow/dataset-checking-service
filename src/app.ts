@@ -5,6 +5,9 @@ import type { Logger } from './logger.ts'
 import { createChecksRouter } from './web/api/checks.router.ts'
 import { createErrorHandler, handleNotFound } from './web/middleware/errors.ts'
 import { createUploadReader } from './web/middleware/upload.ts'
+import { createAssetsRouter } from './web/ui/assets.router.ts'
+import { createUploadRouter } from './web/ui/upload.router.ts'
+import { configureViews } from './web/ui/views.ts'
 
 export type AppDependencies = {
   service: CheckService
@@ -20,9 +23,13 @@ function health (req: Request, res: Response): void {
 export function createApp ({ service, logger, maxUploadBytes }: AppDependencies): Express {
   const app = express()
   app.disable('x-powered-by')
+  configureViews(app)
 
   app.get('/health', health)
+  app.use('/assets', createAssetsRouter())
+  // The API and the pages are two clients of the same service.
   app.use(createChecksRouter(service, createUploadReader(maxUploadBytes)))
+  app.use(createUploadRouter(maxUploadBytes))
 
   app.use(handleNotFound)
   app.use(createErrorHandler(logger))
