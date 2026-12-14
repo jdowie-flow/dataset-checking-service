@@ -4,8 +4,13 @@ export type Logger = {
   error (details: object, message: string): void
 }
 
+// JSON.stringify turns an Error into {}, so its message and stack are picked out by hand.
+function withErrors (key: string, value: unknown): unknown {
+  return value instanceof Error ? { message: value.message, stack: value.stack } : value
+}
+
 function line (level: string, details: object, message: string): string {
-  return JSON.stringify({ level, time: new Date().toISOString(), message, ...details })
+  return JSON.stringify({ level, time: new Date().toISOString(), message, ...details }, withErrors)
 }
 
 export const consoleLogger: Logger = {

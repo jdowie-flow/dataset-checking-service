@@ -8,6 +8,8 @@
     "node": ">=24.12"
   },
   "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
