@@ -8,20 +8,59 @@ This is a candidate's technical exercise. It is not a government service.
 
 The service is being built. This README is updated at the end of each milestone, so it only describes what works today.
 
-So far: the checker, which takes the text of a CSV file and returns a summary and a list of issues, and the check lifecycle, which stores an upload, queues it and checks it in the background. There is no web server yet, so there is nothing to run.
+So far: the checker, the background processing of a check, and the JSON API. The web pages are next.
 
-## Before you start
+## Run it
 
 You need Node.js 24.12 or later. If you use nvm, run `nvm use` in this folder.
 
-## Check the code
-
 ```sh
 npm ci
+npm start
+```
+
+The service listens on port 3000. Nothing is kept when it stops: checks are held in memory.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `PORT` | `3000` | The port to listen on |
+| `MAX_UPLOAD_BYTES` | `5242880` (5MB) | The largest file accepted |
+| `CHECK_DELAY_MS` | `0` | A wait before each check, so the pending state can be seen in a demo |
+
+## Test it
+
+```sh
 npm run check
 ```
 
-`npm run check` runs the linter, the type checker and the tests. It is the same gate that runs on every pull request.
+`npm run check` runs the linter, the type checker and the tests with coverage. It is the same gate that runs on every pull request. `npm test` runs the tests alone.
+
+## Use the API
+
+Upload a file. The response comes back straight away, before the file has been checked:
+
+```sh
+curl -i -F "file=@test/fixtures/conservation-area-sample.csv" http://localhost:3000/checks
+```
+
+```
+HTTP/1.1 202 Accepted
+Location: /checks/93f3e05e-b51c-499f-821f-b885a361d398
+
+{"id":"93f3e05e-b51c-499f-821f-b885a361d398","status":"pending"}
+```
+
+Then ask for the result, using the path in the `Location` header:
+
+```sh
+curl http://localhost:3000/checks/93f3e05e-b51c-499f-821f-b885a361d398
+```
+
+The status is `pending`, `processing`, `complete` or `failed`. A complete check has a `summary` and a list of `issues`. A failed check has an `error` with a `message`.
+
+Errors are returned as problem details (`application/problem+json`): `400` for no file or an empty file, `413` for a file that is too large, `415` for a file that is not a CSV, and `404` for a check that does not exist.
+
+There is no sign-in. A check's id is random and cannot be guessed, and that is all that protects a result.
 
 ## How the checker works
 
@@ -38,17 +77,24 @@ Each issue has a row number, a field, an issue type, a severity and a message. W
 
 `src/checks/` is the lifecycle of a check: `pending`, then `processing`, then `complete` or `failed`.
 
-- `check-service.ts` is the only thing the web layer will call. `submit()` saves the upload as a pending check and puts its id on the queue. It never checks the file itself.
+- `check-service.ts` is the only thing the web layer calls. `submit()` saves the upload as a pending check and puts its id on the queue. It never checks the file itself.
 - `job-queue.ts` is the queue: an interface with one method, and an in-process implementation that runs one job at a time, after the caller has returned.
 - `worker.ts` takes a check id from the queue, runs the checker, and saves the result or the reason it failed. It then drops the uploaded file.
 - `check-repository.ts` is the store: an interface, and an in-memory implementation.
 
 Nothing is kept if the process stops. The queue and the store are interfaces so that a real queue and a database can replace them without changing the code that calls them.
 
+## How the web layer works
+
+`src/web/api/` is the JSON API. Its routes do three things: read the request, call `CheckService`, and write the response. `serialise.ts` is the one place that turns a check into the JSON a client sees, and `problem.ts` holds every error the API can return.
+
+`src/app.ts` builds the Express app without listening, so the tests call it directly. `src/server.ts` is the entry point: it chooses the store and the queue, wires everything together and listens.
+
 ## Assumptions
 
-- Status describes the check, not the data. A file with errors, including a missing required column, is `complete` with `passed: false`. `failed` means the service could not check the file: it is not UTF-8, it cannot be read as a CSV, or something unexpected went wrong.
+- A file is treated as a CSV if its name ends in `.csv` or its media type is `text/csv`. Only that, its size and whether it is empty are checked in the upload request. The contents are checked in the background.
 
+- Status describes the check, not the data. A file with errors, including a missing required column, is `complete` with `passed: false`. `failed` means the service could not check the file: it is not UTF-8, it cannot be read as a CSV, or something unexpected went wrong.
 - Row numbers are the rows a spreadsheet shows. The header is row 1 and the first data row is row 2. A blank line is skipped but still counted.
 - A missing required column is reported once, against row 1, and the rows are not checked. A column that is not in the specification is a warning against row 1.
 - When a reference is used more than once, the second and later rows are flagged, and the message names the row that used it first.
