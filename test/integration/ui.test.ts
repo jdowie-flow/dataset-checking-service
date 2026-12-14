@@ -129,6 +129,10 @@ describe('the results page', () => {
     expect(response.text).toContain('<title>Checking your file – Dataset checking service</title>')
     expect(response.text).toContain('<h1 class="govuk-heading-l">Checking your file</h1>')
     expect(response.text).toContain(`<a class="govuk-link" href="${resultsPath}">Refresh this page</a>`)
+    // For the browser script: where to ask for the status, and where to announce it.
+    expect(response.text).toContain(`aria-live="polite" data-status-url="${resultsPath.replace('/results/', '/checks/')}"`)
+    expect(response.text).toContain('<script type="module" src="/assets/poll.js"></script>')
+    expect(response.text).not.toContain('http-equiv="refresh"')
   })
 
   it('lists every issue in a table when the file has errors', async () => {
@@ -254,6 +258,7 @@ describe('the assets', () => {
     const { app } = createTestApp()
 
     expect((await request(app).get('/assets/init.js')).status).toBe(200)
+    expect((await request(app).get('/assets/poll.js')).status).toBe(200)
     expect((await request(app).get('/assets/favicon.svg')).status).toBe(200)
     expect((await request(app).get('/assets/govuk-frontend.min.js')).status).toBe(200)
   })

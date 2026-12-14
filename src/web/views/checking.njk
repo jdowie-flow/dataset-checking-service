@@ -6,7 +6,15 @@
       <h1 class="govuk-heading-l">Checking your file</h1>
       <p class="govuk-body">{{ filename }} is being checked. This usually takes a few seconds.</p>
 
+      {# Empty until poll.js fills it. A polite live region is read out by a screen reader when its text changes. #}
+      <p class="govuk-body" aria-live="polite" data-status-url="{{ statusUrl }}"></p>
+
+      {# Works without JavaScript. There is no automatic refresh, which can disorient people. #}
       <p class="govuk-body"><a class="govuk-link" href="{{ resultsUrl }}">Refresh this page</a> to see if the check has finished.</p>
     </div>
   </div>
+{% endblock %}
+
+{% block pageScripts %}
+  <script type="module" src="/assets/poll.js"></script>
 {% endblock %}
