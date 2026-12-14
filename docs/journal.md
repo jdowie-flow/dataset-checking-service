@@ -73,3 +73,15 @@ One entry per milestone, written as the work happened. Each entry is drafted wit
 **Surprised me** Another program on my laptop was already on port 3000 over IPv4. This service started on the same port over IPv6 without an error, and the browser went to the other program. Separately, Express 5 passes a listen error to the callback, and the callback was ignoring it.
 
 **Ask me about** What the content security policy allows and why. What happens to a check that is running when the service is stopped.
+
+## 06 · Container, CI and browser tests · 14 Dec 22:05 · 78aed94..0c3038b
+
+**Did** Two Playwright journeys with axe checks, a Dockerfile and compose file, and two more CI jobs: one runs the browser tests, the other builds and runs the container. A pull request template. CI is green on all four jobs.
+
+**Decided** The browser tests start the real service with `npm start` and fail on any browser error, so a content security policy mistake cannot hide. They stay out of `npm run check` so that stays fast. The container is verified in CI, by starting it and uploading a file, because Docker is not installed on my laptop.
+
+**Rejected** The improved file upload component: axe reports a serious violation on the button it builds, so the page uses the standard file input. Silencing that axe rule instead. A CI job that only builds the image: building proves less than running it.
+
+**Surprised me** The first run of the browser tests failed twice, and both were worth finding: the axe violation above, and that focus goes to the error summary's outer element, not the one with the alert role. Until then I had not seen the pages in a browser at all.
+
+**Ask me about** What axe does and does not prove. Why the container job uploads a file and does not stop at a build.
