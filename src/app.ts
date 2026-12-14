@@ -1,5 +1,5 @@
 import express from 'express'
-import type { Express, Request, Response } from 'express'
+import type { Express, Request, RequestHandler, Response } from 'express'
 import type { CheckService } from './checks/check-service.ts'
 import type { Logger } from './logger.ts'
 import { createChecksRouter } from './web/api/checks.router.ts'
@@ -14,6 +14,7 @@ import { configureViews } from './web/ui/views.ts'
 export type AppDependencies = {
   service: CheckService
   logger: Logger
+  requestLogger: RequestHandler
   maxUploadBytes: number
 }
 
@@ -22,9 +23,10 @@ function health (req: Request, res: Response): void {
 }
 
 // Builds the app without listening, so tests can call it directly.
-export function createApp ({ service, logger, maxUploadBytes }: AppDependencies): Express {
+export function createApp ({ service, logger, requestLogger, maxUploadBytes }: AppDependencies): Express {
   const app = express()
   app.disable('x-powered-by')
+  app.use(requestLogger)
   app.use(createSecurityHeaders())
   configureViews(app)
 

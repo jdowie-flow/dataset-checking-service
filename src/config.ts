@@ -2,6 +2,7 @@ export type Config = {
   port: number
   maxUploadBytes: number
   checkDelayMs: number
+  logLevel: string
 }
 
 type Environment = Record<string, string | undefined>
@@ -24,5 +25,6 @@ export function loadConfig (env: Environment = process.env): Config {
     maxUploadBytes: wholeNumber(env, 'MAX_UPLOAD_BYTES', 5 * 1024 * 1024),
     // An artificial wait before each check, so the pending state can be seen in a demo.
     checkDelayMs: wholeNumber(env, 'CHECK_DELAY_MS', 0),
+    logLevel: env.LOG_LEVEL ?? 'info',
   }
 }

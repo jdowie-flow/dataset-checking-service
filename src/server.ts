@@ -5,9 +5,10 @@ import { CheckService } from './checks/check-service.ts'
 import { InProcessJobQueue } from './checks/job-queue.ts'
 import { createWorker } from './checks/worker.ts'
 import { loadConfig } from './config.ts'
-import { consoleLogger as logger } from './logger.ts'
+import { createLogger, createRequestLogger } from './logger.ts'
 
 const config = loadConfig()
+const logger = createLogger(config.logLevel)
 
 // The only place that chooses implementations. Swapping the store or the queue is a change here.
 const repository = new InMemoryCheckRepository()
@@ -19,7 +20,12 @@ function logFailedJob (error: unknown, checkId: string): void {
 
 const queue = new InProcessJobQueue(worker, logFailedJob, config.checkDelayMs)
 const service = new CheckService(repository, queue, conservationArea.dataset)
-const app = createApp({ service, logger, maxUploadBytes: config.maxUploadBytes })
+const app = createApp({
+  service,
+  logger,
+  requestLogger: createRequestLogger(logger),
+  maxUploadBytes: config.maxUploadBytes,
+})
 
 queue.start()
 // Express calls this once, with an error if it could not listen, for example when the port is in use.

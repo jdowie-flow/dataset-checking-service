@@ -1,3 +1,4 @@
+import type { NextFunction, Request, Response } from 'express'
 import { vi } from 'vitest'
 import { createApp } from '../../src/app.ts'
 import { conservationArea } from '../../src/checker/specs/conservation-area.ts'
@@ -20,10 +21,11 @@ export function createTestApp (options: Options = {}) {
   const spec = options.spec ?? conservationArea
   const repository = options.repository ?? new InMemoryCheckRepository()
   const logger = { info: vi.fn(), error: vi.fn() }
+  const requestLogger = vi.fn((req: Request, res: Response, next: NextFunction) => { next() })
 
   const queue = new InProcessJobQueue(createWorker({ repository, spec, logger }), vi.fn())
   const service = new CheckService(repository, queue, spec.dataset)
-  const app = createApp({ service, logger, maxUploadBytes: options.maxUploadBytes ?? 5 * 1024 * 1024 })
+  const app = createApp({ service, logger, requestLogger, maxUploadBytes: options.maxUploadBytes ?? 5 * 1024 * 1024 })
 
-  return { app, queue, logger }
+  return { app, queue, logger, requestLogger }
 }

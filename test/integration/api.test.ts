@@ -229,6 +229,15 @@ describe('the rest of the API', () => {
     )
   })
 
+  it('passes every request to the request logger', async () => {
+    const { app, requestLogger } = createTestApp()
+
+    await request(app).get('/health')
+    await request(app).get('/')
+
+    expect(requestLogger).toHaveBeenCalledTimes(2)
+  })
+
   it('does not say which framework it runs on', async () => {
     const { app } = createTestApp()
 
