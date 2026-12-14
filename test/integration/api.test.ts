@@ -89,6 +89,18 @@ describe('POST /checks', () => {
     expect(response.body.title).toBe('The file is empty')
   })
 
+  it('returns 400, not 500, when the upload is cut off and cannot be read', async () => {
+    const { app } = createTestApp()
+
+    const response = await request(app).post('/checks')
+      .set('Content-Type', 'multipart/form-data; boundary=x')
+      .send('--x\r\nContent-Disposition: form-data; name="file"; filename="areas.csv"\r\n\r\nreference')
+
+    expect(response.status).toBe(400)
+    expect(response.headers['content-type']).toMatch(problemJson)
+    expect(response.body.title).toBe('The upload could not be read')
+  })
+
   it('returns 413 when the file is larger than the limit', async () => {
     const { app } = createTestApp({ maxUploadBytes: 100 })
 

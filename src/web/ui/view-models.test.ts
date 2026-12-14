@@ -28,6 +28,7 @@ describe('uploadView', () => {
     ['not-csv', 'The selected file must be a CSV'],
     ['empty', 'The selected file is empty'],
     ['too-large', 'The selected file must be smaller than 5MB'],
+    ['unreadable', 'The selected file could not be uploaded – try again'],
   ] as const)('gives the message for %s', (error, message) => {
     expect(uploadView(fiveMegabytes, error).errorMessage).toBe(message)
   })

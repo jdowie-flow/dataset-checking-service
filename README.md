@@ -93,7 +93,7 @@ curl http://localhost:3000/checks/74a33d89-b617-4f75-84e8-c868c4eddc43
 
 That is one of the 11 issues the sample file has. The status is `pending`, `processing`, `complete` or `failed`. A complete check has a `summary` and a list of `issues`. A failed check has an `error` with a `message`.
 
-Errors are returned as problem details (`application/problem+json`): `400` for no file or an empty file, `413` for a file that is too large, `415` for a file that is not a CSV, and `404` for a check that does not exist.
+Errors are returned as problem details (`application/problem+json`): `400` for no file, an empty file or an upload that could not be read, `413` for a file that is too large, `415` for a file that is not a CSV, and `404` for a check that does not exist.
 
 `GET /health` returns `{"status":"ok"}`.
 

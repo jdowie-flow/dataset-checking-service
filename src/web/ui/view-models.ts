@@ -22,6 +22,7 @@ function uploadErrorMessage (error: UploadError, maxSize: string): string {
     case 'not-csv': return 'The selected file must be a CSV'
     case 'empty': return 'The selected file is empty'
     case 'too-large': return `The selected file must be smaller than ${maxSize}`
+    case 'unreadable': return 'The selected file could not be uploaded – try again'
   }
 }
 

@@ -17,6 +17,7 @@ export const uploadProblems: Record<UploadError, Problem> = {
   empty: { status: 400, title: 'The file is empty', detail: 'Send a CSV file that has a header row.' },
   'too-large': { status: 413, title: 'The file is too large', detail: 'Send a smaller file.' },
   'not-csv': { status: 415, title: 'The file is not a CSV', detail: 'Send a file with a name ending in .csv, or with the media type text/csv.' },
+  unreadable: { status: 400, title: 'The upload could not be read', detail: 'Send the file again as multipart/form-data, in a field called file.' },
 }
 
 export function sendProblem (res: Response, problem: Problem): void {

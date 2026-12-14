@@ -2,7 +2,7 @@ import type { Request, Response } from 'express'
 import multer from 'multer'
 import type { Upload } from '../../checks/check-service.ts'
 
-export type UploadError = 'no-file' | 'not-csv' | 'empty' | 'too-large'
+export type UploadError = 'no-file' | 'not-csv' | 'empty' | 'too-large' | 'unreadable'
 export type UploadOutcome = { upload: Upload } | { error: UploadError }
 export type UploadReader = (req: Request, res: Response) => Promise<UploadOutcome>
 
@@ -26,13 +26,15 @@ export function createUploadReader (maxBytes: number): UploadReader {
   }).single('file')
 
   return function readUpload (req, res) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       parseForm(req, res, function afterParse (error) {
         // multer reports a broken limit as an error. Any limit other than size means the form was not as expected.
         if (error instanceof multer.MulterError) {
           resolve({ error: error.code === 'LIMIT_FILE_SIZE' ? 'too-large' : 'no-file' })
         } else if (error) {
-          reject(error)
+          // multer only reads the request here, so any other error means the body could not be read.
+          // That is the client's mistake, for example a form cut off part way, so it is not a 500.
+          resolve({ error: 'unreadable' })
         } else {
           resolve(validate(req.file))
         }
