@@ -4,12 +4,6 @@ A small service that checks a CSV file of conservation areas against a specifica
 
 This is a candidate's technical exercise. It is not a government service.
 
-## Status
-
-The service is being built. This README is updated at the end of each milestone, so it only describes what works today.
-
-So far: the checker, the background processing of a check, the JSON API, the web pages, security headers, structured logging and a clean shutdown. Still to come: a container and browser tests.
-
 ## Run it
 
 You need Node.js 24.12 or later. If you use nvm, run `nvm use` in this folder.
@@ -25,6 +19,12 @@ If another program is already using port 3000, choose another: `PORT=3210 npm st
 
 To see the "Checking your file" page for longer than a moment, add a delay: `CHECK_DELAY_MS=3000 npm start`.
 
+Or, with Docker:
+
+```sh
+docker compose up --build
+```
+
 | Setting | Default | What it does |
 |---|---|---|
 | `PORT` | `3000` | The port to listen on |
@@ -38,7 +38,43 @@ To see the "Checking your file" page for longer than a moment, add a delay: `CHE
 npm run check
 ```
 
-`npm run check` runs the linter, the type checker and the tests with coverage. It is the same gate that runs on every pull request. `npm test` runs the tests alone.
+`npm run check` runs the linter, the type checker, and the unit and integration tests with coverage. It takes a few seconds and is run before every commit.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run test:e2e` starts the service and drives Chromium through it, with accessibility checks. The first command downloads the browser and is only needed once.
+
+### Testing approach
+
+| Level | Where | What it proves |
+|---|---|---|
+| Unit | Next to the code, in `src/**/*.test.ts` | Each rule, the checker, the queue, the worker, the view models. Most tests are here, because most of the logic is in pure functions. One test pins the whole report for the sample file from the brief. |
+| Integration | `test/integration/` | The real app, queue, worker and store together, called over HTTP: status codes, the JSON, the HTML, the security headers. One test holds the queue to show a file is not checked inside the upload request. |
+| End to end | `test/e2e/` | The two journeys in a real browser: the page updates itself when a check finishes, focus moves to the error summary, nothing is blocked by the content security policy, and axe finds no WCAG 2.2 AA violations. |
+
+Coverage is reported for everything, but only the checker has a threshold (95%). A target for the whole repository would mostly measure glue code.
+
+### What is not tested, and why
+
+- GOV.UK Frontend's own components, and the parsers for CSV and WKT beyond the behaviour relied on here. They have their own tests.
+- Accessibility with real assistive technology. axe finds only some problems; a real service needs manual testing with screen readers and an audit.
+- Browsers other than Chromium, visual regression, and load or performance.
+- The queue with more than one job at a time. It only ever runs one.
+- The Dockerfile on a developer machine. It is built and run in CI on every pull request.
+- `src/server.ts`, the entry point, has no unit tests. The end to end tests and the container job both start it for real.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
+
+- **Verify**, on Node 24 and Node 26: install with `npm ci`, lint, type check, tests with coverage, and `npm audit`.
+- **End to end**: the Playwright journeys in Chromium.
+- **Container**: build the image, start it with compose, wait for its health check, and upload the sample file to it.
+
+The workflow has read-only permissions, and actions are pinned to a commit. Dependabot proposes updates to npm packages and actions each week.
 
 ## Use the API
 
