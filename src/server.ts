@@ -29,7 +29,7 @@ const app = createApp({
 
 queue.start()
 // Express calls this once, with an error if it could not listen, for example when the port is in use.
-app.listen(config.port, function onListening (error) {
+const server = app.listen(config.port, function onListening (error) {
   if (error) {
     logger.error({ port: config.port, err: error }, 'Could not listen. Is the port already in use? Set PORT to use another.')
     process.exitCode = 1
@@ -37,3 +37,17 @@ app.listen(config.port, function onListening (error) {
   }
   logger.info({ port: config.port }, 'Listening')
 })
+
+// A container platform sends SIGTERM before it stops a container. Ctrl+C sends SIGINT.
+async function shutDown (signal: string): Promise<void> {
+  logger.info({ signal }, 'Shutting down')
+  // Stop taking new requests. Requests already in progress are allowed to finish.
+  server.close()
+  // Checks that were already accepted are finished, so no upload is lost on a normal stop.
+  await queue.onIdle()
+  logger.info({ signal }, 'Stopped')
+  // Nothing is left to do, so Node exits by itself once open connections have closed.
+}
+
+process.once('SIGTERM', shutDown)
+process.once('SIGINT', shutDown)
