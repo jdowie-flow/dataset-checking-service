@@ -85,3 +85,15 @@ One entry per milestone, written as the work happened. Each entry is drafted wit
 **Surprised me** The first run of the browser tests failed twice, and both were worth finding: the axe violation above, and that focus goes to the error summary's outer element, not the one with the alert role. Until then I had not seen the pages in a browser at all.
 
 **Ask me about** What axe does and does not prove. Why the container job uploads a file and does not stop at a build.
+
+## 07 · README and rehearsal · 14 Dec 21:50 · bb5bfa7..bd545d8
+
+**Did** The MIT licence. The README rewritten in the order a new reader needs, with the diagram, a trade-off for each decision, "Before production" and "How this scales". One decision record brought up to date. A rehearsal from a fresh clone: install, the full check, `npm start`, an upload through the form, and the browser tests. All passed.
+
+**Decided** The README says plainly how AI was used, and every commit carries a line that says so. The API example in the README is real output, not typed by hand. The rehearsal cloned from GitHub, not from the working folder, so it tested what a reviewer will get.
+
+**Rejected** Keeping a README section per milestone: it told the story of the build, which is the journal's job, not what a reader needs first. Building anything from "Before production": each item is a sentence to say, not a feature to half finish.
+
+**Surprised me** The decision record for the queue had gone out of date in one evening. It said jobs are lost when the process stops, which stopped being true when the clean shutdown was added.
+
+**Ask me about** Which step of "How this scales" I would take first, and what would make me take it. What I would cut if I had half the time.
