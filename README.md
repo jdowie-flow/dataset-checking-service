@@ -21,6 +21,8 @@ npm start
 
 Then open http://localhost:3000. `npm start` builds the stylesheet and then runs the server. Nothing is kept when it stops: checks are held in memory.
 
+If another program is already using port 3000, choose another: `PORT=3210 npm start`, then open http://localhost:3210.
+
 To see the "Checking your file" page for longer than a moment, add a delay: `CHECK_DELAY_MS=3000 npm start`.
 
 | Setting | Default | What it does |

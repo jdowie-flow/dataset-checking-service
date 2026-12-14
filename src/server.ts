@@ -22,6 +22,12 @@ const service = new CheckService(repository, queue, conservationArea.dataset)
 const app = createApp({ service, logger, maxUploadBytes: config.maxUploadBytes })
 
 queue.start()
-app.listen(config.port, function onListening () {
+// Express calls this once, with an error if it could not listen, for example when the port is in use.
+app.listen(config.port, function onListening (error) {
+  if (error) {
+    logger.error({ port: config.port, err: error }, 'Could not listen. Is the port already in use? Set PORT to use another.')
+    process.exitCode = 1
+    return
+  }
   logger.info({ port: config.port }, 'Listening')
 })
