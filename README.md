@@ -261,7 +261,7 @@ The shape is the same as the Planning Data team's own "Check and provide plannin
 
 The brief allows AI tools for preparing a submission, and asks that the candidate understands and can explain every part of it.
 
-This service was built with Claude Code, an AI coding assistant, working through a written plan one milestone at a time, with a stop for review after each. The plan set the structure, the stack and the rules for the code, for example that the checker is pure and that checker code is written test first. Every commit carries a `Co-Authored-By` line that says so.
+This service was built with Claude Code, an AI coding assistant, working through a written plan one milestone at a time, with stops for review along the way. The plan set the structure, the stack and the rules for the code, for example that the checker is pure and that checker code is written test first. Every commit carries a `Co-Authored-By` line that says so.
 
 [docs/journal.md](docs/journal.md) is the build journal: one short entry per milestone, with what was decided, what was rejected and what was surprising. The commit history shows the work in the order it happened.
 
