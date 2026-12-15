@@ -43,7 +43,7 @@ async function shutDown (signal: string): Promise<void> {
   logger.info({ signal }, 'Shutting down')
   // Stop taking new requests. Requests already in progress are allowed to finish.
   server.close()
-  // Checks that were already accepted are finished, so no upload is lost on a normal stop.
+  // Checks that were already accepted are finished first. That matters once the store outlives the process.
   await queue.onIdle()
   logger.info({ signal }, 'Stopped')
   // Nothing is left to do, so Node exits by itself once open connections have closed.
