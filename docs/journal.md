@@ -97,3 +97,15 @@ One entry per milestone, written as the work happened. Each entry was drafted wi
 **Surprised me** The decision record for the queue had gone out of date in one evening. It said jobs are lost when the process stops, which stopped being true when the clean shutdown was added.
 
 **Ask me about** Which step of "How this scales" I would take first, and what would make me take it. What I would cut if I had half the time.
+
+## 08 · Two fixes after a review · 14 Dec 22:42 · 978e2fa..a223862
+
+**Did** A read-through of the finished code found two gaps. A column in the specification that appears twice in the header is now an error against row 1, and the rows are not checked. An upload that is cut off part way now gets a 400 problem, not a 500. Each fix came with its tests. 183 tests in total.
+
+**Decided** A duplicated column is treated like a missing one: the file is `complete` with `passed: false`, because there is no telling which of the two columns was meant. An upload that cannot be read is the client's mistake, so it is a 400 with fixed text, and the page uses the GOV.UK wording for a file that could not be uploaded.
+
+**Rejected** Checking the rows anyway using one of the two columns: the report would be about a column the publisher may not have meant.
+
+**Surprised me** The second fix has a cost. The error used to reach the error handler, which logged it. Now it is turned into a 400 and not logged, so a fault inside the upload library would look like a bad request.
+
+**Ask me about** How I would get that log line back. Why a duplicated column stops the row checks.
