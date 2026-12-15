@@ -194,7 +194,7 @@ Smaller trade-offs, without a record of their own:
 - A file with a header and no rows passes.
 - The file must be UTF-8. A byte order mark at the start is accepted.
 - A file is treated as a CSV if its name ends in `.csv` or its media type is `text/csv`. Only that, its size and whether it is empty are checked in the upload request. The contents are checked in the background.
-- The service is built for Node.js 24, the current long-term support version. CI also runs it on Node.js 26.
+- The service is built for Node.js 24, a long-term support version. CI also runs it on Node.js 26.
 
 ## Testing approach
 
