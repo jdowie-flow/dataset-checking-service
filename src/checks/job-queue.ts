@@ -1,3 +1,11 @@
+/*
+ * The queue that checks wait on.
+ * - JobQueue is the interface: one method, enqueue.
+ * - InProcessJobQueue is the only implementation: a list of ids held in memory.
+ * - Jobs run one at a time, after the request that added them has finished.
+ * - A real queue, such as SQS, would be another class with the same method.
+ */
+
 import { setTimeout as wait } from 'node:timers/promises'
 
 export type JobHandler = (checkId: string) => Promise<void>

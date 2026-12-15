@@ -1,3 +1,11 @@
+/*
+ * Checks a whole CSV file against a specification. The entry point is checkCsv, at the bottom.
+ * - The header is checked first. A missing or duplicated column stops the check there.
+ * - Then each row, field by field: an empty value, then a duplicate, then each rule in turn.
+ * - A field reports at most one issue per row.
+ * - Pure: text in, result out. No files, no clock, no logging.
+ */
+
 import { parseCsv } from './parse-csv.ts'
 import type { NumberedRow } from './parse-csv.ts'
 import { errorFor } from './rules/issue.ts'

@@ -1,3 +1,10 @@
+/*
+ * The JSON API for checks.
+ * - POST /checks takes an upload and answers 202 before the file has been checked.
+ * - GET /checks/:id returns the check, or a 404 problem.
+ * - Each route reads the request, calls CheckService and writes the response. Nothing else.
+ */
+
 import { Router } from 'express'
 import type { CheckService } from '../../checks/check-service.ts'
 import type { UploadReader } from '../middleware/upload.ts'

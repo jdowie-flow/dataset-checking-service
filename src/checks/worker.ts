@@ -1,3 +1,11 @@
+/*
+ * The worker: takes a check id from the queue and does the check.
+ * - Picks up a check only if it is still pending, and marks it as processing.
+ * - Decodes the file as UTF-8 and runs the checker.
+ * - Saves the check as complete, with its result, or as failed, with a fixed reason.
+ * - The uploaded file is dropped once the check is finished.
+ */
+
 import { checkCsv } from '../checker/check-csv.ts'
 import { isCsvSyntaxError } from '../checker/parse-csv.ts'
 import type { CheckResult, DatasetSpec } from '../checker/types.ts'

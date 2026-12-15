@@ -1,3 +1,10 @@
+/*
+ * The way in to the check lifecycle, for the API and the pages alike.
+ * - submit saves a new pending check, then puts its id on the queue.
+ * - get looks a check up by its id.
+ * - It depends on the store and the queue as interfaces, so either can be replaced.
+ */
+
 import { randomUUID } from 'node:crypto'
 import type { Check, WaitingCheck } from './check.ts'
 import type { CheckRepository } from './check-repository.ts'

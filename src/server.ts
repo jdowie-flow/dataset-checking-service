@@ -1,3 +1,10 @@
+/*
+ * The entry point. Running this file starts the service.
+ * - Reads the settings, then wires together the store, the worker, the queue, the service and the app.
+ * - Starts the queue and listens on the port. If it cannot listen, it logs why and exits with an error.
+ * - On SIGTERM or Ctrl+C it stops taking requests and finishes accepted checks before it exits.
+ */
+
 import { createApp } from './app.ts'
 import { conservationArea } from './checker/specs/conservation-area.ts'
 import { InMemoryCheckRepository } from './checks/check-repository.ts'

@@ -1,3 +1,10 @@
+/*
+ * The rules for date fields.
+ * - Every rule has the same shape: it takes a value and returns an issue, or undefined if the value is fine.
+ * - realDate checks the format, and that the date exists.
+ * - notBefore builds a rule that compares this field with another field in the same row.
+ */
+
 import type { Issue, Rule, RuleContext } from '../types.ts'
 import { errorFor } from './issue.ts'
 
