@@ -225,6 +225,8 @@ Checker code was written test first. Coverage is reported for everything, but on
 
 The workflow has read-only permissions, and actions are pinned to a commit. Dependabot proposes updates to npm packages and actions each week.
 
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changing this code: tests first for the checker, the check before every commit, and a decision record for each design decision.
+
 ## Before production
 
 This is a prototype. Before real publishers used it, it would need:
@@ -267,4 +269,4 @@ This service was built with Claude Code, an AI coding assistant, working through
 
 ## Licence
 
-[MIT](LICENSE).
+The code is available under the [MIT licence](LICENCE).
