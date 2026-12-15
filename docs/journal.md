@@ -1,6 +1,6 @@
 # Build journal
 
-One entry per milestone, written as the work happened. Each entry is drafted with AI assistance at the end of its milestone. The author edits every entry before the work is submitted.
+One entry per milestone, written as the work happened. Each entry was drafted with AI assistance at the end of its milestone.
 
 ## 00 · Research and scaffold · 14 Dec 20:30 · f2055bf..58c7888
 
