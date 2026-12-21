@@ -30,7 +30,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "neostandard": "^0.14.2",
-    "sass": "^1.109.0",
+    "sass": "^2.1.0",
     "supertest": "^7.3.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
